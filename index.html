@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Our School — Школа будущего</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;700;900&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --glow-blue: rgba(56, 189, 248, 0.15);
+            --glow-indigo: rgba(99, 102, 241, 0.15);
+            --accent: #38bdf8;
+            --accent2: #818cf8;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: #050810;
+            font-family: 'Manrope', sans-serif;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .logo-text {
+            font-family: 'Unbounded', sans-serif;
+        }
+
+        /* ─── Noise texture overlay ─── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.4;
+        }
+
+        /* ─── Gradient mesh blobs ─── */
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .blob-1 {
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(56,189,248,0.12) 0%, transparent 70%);
+            top: -100px; left: -200px;
+            animation: float1 12s ease-in-out infinite;
+        }
+        .blob-2 {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%);
+            top: 200px; right: -150px;
+            animation: float2 15s ease-in-out infinite;
+        }
+        .blob-3 {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(167,139,250,0.08) 0%, transparent 70%);
+            bottom: 0; left: 30%;
+            animation: float1 18s ease-in-out infinite reverse;
+        }
+
+        @keyframes float1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33%       { transform: translate(30px, -40px) scale(1.05); }
+            66%       { transform: translate(-20px, 20px) scale(0.97); }
+        }
+        @keyframes float2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50%       { transform: translate(-40px, 30px) scale(1.08); }
+        }
+
+        /* ─── Navbar ─── */
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0;
+            z-index: 100;
+            background: rgba(5, 8, 16, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+        }
+
+        .nav-link {
+            position: relative;
+            color: #94a3b8;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute; bottom: -4px; left: 0; right: 0;
+            height: 1px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+        .nav-link:hover { color: var(--accent); }
+        .nav-link:hover::after { transform: scaleX(1); }
+
+        /* ─── CTA Button ─── */
+        .btn-primary {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.875rem 2.25rem;
+            background: linear-gradient(135deg, #0ea5e9, #6366f1);
+            border-radius: 9999px;
+            font-family: 'Unbounded', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            color: white;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 0 30px rgba(56,189,248,0.25);
+            overflow: hidden;
+        }
+        .btn-primary::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(56,189,248,0.4); }
+        .btn-primary:hover::before { opacity: 1; }
+        .btn-primary span { position: relative; z-index: 1; }
+
+        .btn-outline {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.875rem 2.25rem;
+            border: 1px solid rgba(148,163,184,0.25);
+            border-radius: 9999px;
+            font-family: 'Unbounded', sans-serif;
+            font-size: 0.8rem; font-weight: 500; letter-spacing: 0.04em;
+            color: #94a3b8;
+            transition: border-color 0.3s, color 0.3s, background 0.3s;
+        }
+        .btn-outline:hover {
+            border-color: rgba(56,189,248,0.5);
+            color: var(--accent);
+            background: rgba(56,189,248,0.05);
+        }
+
+        /* ─── Cards ─── */
+        .card {
+            background: #0f172a;
+            border: 1px solid rgba(148,163,184,0.1);
+            border-radius: 1.25rem;
+            transition: transform 0.4s cubic-bezier(.22,.68,0,1.4), border-color 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: '';
+            position: absolute; inset: 0;
+            border-radius: 1.25rem;
+            background: radial-gradient(circle at 50% 0%, rgba(56,189,248,0.07), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        .card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(56,189,248,0.3);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 30px rgba(56,189,248,0.1);
+        }
+        .card:hover::before { opacity: 1; }
+
+        /* ─── Gallery cards ─── */
+        .gallery-card {
+            border-radius: 1rem;
+            overflow: hidden;
+            border: 1px solid rgba(148,163,184,0.08);
+            transition: transform 0.4s cubic-bezier(.22,.68,0,1.4), box-shadow 0.3s;
+            position: relative;
+        }
+        .gallery-card:hover {
+            transform: scale(1.03);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(56,189,248,0.12);
+            z-index: 2;
+        }
+        .gallery-card .overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(5,8,16,0.85) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .gallery-card:hover .overlay { opacity: 1; }
+
+        /* ─── Stats ─── */
+        .stat-number {
+            font-family: 'Unbounded', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ─── Section label ─── */
+        .section-label {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            font-family: 'Manrope', sans-serif;
+            font-size: 0.72rem; font-weight: 600; letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent);
+            padding: 0.35rem 1rem;
+            background: rgba(56,189,248,0.08);
+            border: 1px solid rgba(56,189,248,0.2);
+            border-radius: 9999px;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ─── Hero title ─── */
+        .hero-title {
+            font-size: clamp(2.2rem, 7vw, 5.5rem);
+            line-height: 1.1;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ─── Grid line decoration ─── */
+        .grid-bg {
+            position: absolute; inset: 0;
+            background-image:
+                    linear-gradient(rgba(148,163,184,0.03) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(148,163,184,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+        }
+
+        /* ─── Divider ─── */
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(148,163,184,0.15), transparent);
+        }
+
+        /* ─── Icon bg ─── */
+        .icon-wrap {
+            width: 56px; height: 56px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem;
+            border: 1px solid rgba(148,163,184,0.12);
+        }
+
+        /* ─── Scroll reveal ─── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ─── Mobile menu ─── */
+        #mobile-menu { display: none; }
+        #mobile-menu.open { display: flex; }
+
+        /* ─── Fake photo backgrounds ─── */
+        .photo-1 { background: linear-gradient(135deg, #0c2340 0%, #1e3a5f 40%, #0f4c75 100%); }
+        .photo-2 { background: linear-gradient(135deg, #1a0533 0%, #2d1b69 40%, #11998e 100%); }
+        .photo-3 { background: linear-gradient(135deg, #0d1b2a 0%, #1b4332 40%, #2d6a4f 100%); }
+        .photo-4 { background: linear-gradient(135deg, #1c0a2e 0%, #4a1942 40%, #6d2b3d 100%); }
+        .photo-5 { background: linear-gradient(135deg, #0a1628 0%, #0e3460 40%, #1565c0 100%); }
+        .photo-6 { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%); }
+
+        /* ─── Footer link ─── */
+        .foot-link { color: #64748b; transition: color 0.2s; font-size: 0.875rem; }
+        .foot-link:hover { color: var(--accent); }
+
+        /* ─── Smooth mobile menu ─── */
+        @media (min-width: 768px) {
+            #mobile-menu { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══════════════════════ NAVBAR ══════════════════════ -->
+<nav class="navbar px-6 py-4">
+    <div class="max-w-7xl mx-auto flex items-center justify-between relative z-10">
+        <!-- Logo -->
+        <a href="#" class="flex items-center gap-3 group">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center text-lg"
+                 style="background: linear-gradient(135deg, #0ea5e9, #6366f1); box-shadow: 0 0 20px rgba(56,189,248,0.3);">
+                🎓
+            </div>
+            <span class="logo-text text-sm font-bold tracking-tight text-white">232<span class="gradient-text">School</span></span>
+        </a>
+
+        <!-- Desktop links -->
+        <div class="hidden md:flex items-center gap-8">
+            <a href="#hero"    class="nav-link">Главная</a>
+            <a href="#about"   class="nav-link">О нас</a>
+            <a href="#gallery" class="nav-link">Галерея</a>
+            <a href="#contact" class="nav-link">Контакты</a>
+        </div>
+
+        <!-- CTA -->
+        <a href="#contact" class="hidden md:inline-flex btn-primary">
+            <span>Записаться</span>
+        </a>
+
+        <!-- Burger -->
+        <button id="burger" class="md:hidden flex flex-col gap-1.5 p-2" aria-label="Menu">
+            <span class="block w-6 h-0.5 bg-slate-400 transition-all" id="b1"></span>
+            <span class="block w-6 h-0.5 bg-slate-400 transition-all" id="b2"></span>
+            <span class="block w-4 h-0.5 bg-slate-400 transition-all" id="b3"></span>
+        </button>
+    </div>
+
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="flex-col gap-4 px-6 pb-6 pt-2 md:hidden">
+        <a href="#hero"    class="nav-link text-base">Главная</a>
+        <a href="#about"   class="nav-link text-base">О нас</a>
+        <a href="#gallery" class="nav-link text-base">Галерея</a>
+        <a href="#contact" class="nav-link text-base">Контакты</a>
+        <a href="#contact" class="btn-primary w-full justify-center mt-2"><span>Записаться</span></a>
+    </div>
+</nav>
+
+<!-- ══════════════════════ HERO ══════════════════════ -->
+<section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+    <!-- Blobs -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <!-- Grid -->
+    <div class="grid-bg"></div>
+
+    <div class="relative z-10 max-w-5xl mx-auto px-6 text-center">
+        <!-- Badge -->
+
+
+        <!-- Title -->
+        <h1 class="hero-title text-white mb-6 reveal" style="transition-delay:0.1s">
+            Добро пожаловать<br/>
+            <span class="gradient-text">в нашу школу</span>
+        </h1>
+
+        <!-- Subtitle -->
+        <p class="text-slate-400 text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed reveal" style="transition-delay:0.2s">
+            Мы создаём среду, где знания встречаются с вдохновением. Образование нового уровня — для тех, кто стремится к большему.
+        </p>
+
+        <!-- Buttons -->
+        <div class="flex flex-col sm:flex-row gap-4 justify-center reveal" style="transition-delay:0.3s">
+            <a href="#about" class="btn-primary"><span>Узнать больше</span> <span>→</span></a>
+            <a href="#gallery" class="btn-outline">Посмотреть галерею</a>
+        </div>
+
+        <!-- Scroll hint -->
+        <div class="mt-20 flex flex-col items-center gap-2 reveal" style="transition-delay:0.5s">
+            <span class="text-slate-600 text-xs uppercase tracking-widest">Прокрутите вниз</span>
+            <div class="w-px h-12 bg-gradient-to-b from-transparent to-slate-600 animate-pulse"></div>
+        </div>
+    </div>
+</section>
+
+<div class="divider mx-8"></div>
+
+<!-- ══════════════════════ ABOUT CARDS ══════════════════════ -->
+<section id="about" class="relative py-28 px-6 overflow-hidden">
+    <div class="grid-bg opacity-50"></div>
+    <div class="max-w-7xl mx-auto relative z-10">
+
+        <!-- Heading -->
+        <div class="text-center mb-16 reveal">
+            <div class="section-label mx-auto">📖 О нас</div>
+            <h2 class="text-4xl md:text-5xl font-black text-white mb-4">Наши <span class="gradient-text">принципы</span></h2>
+            <p class="text-slate-400 max-w-xl mx-auto">Всё, что мы делаем — мы делаем ради будущего каждого ученика.</p>
+        </div>
+
+        <!-- Cards grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+            <!-- Card 1: История -->
+            <div class="card p-8 reveal" style="transition-delay:0.05s">
+                <div class="icon-wrap mb-6" style="background: rgba(56,189,248,0.1); border-color: rgba(56,189,248,0.2);">🏛️</div>
+                <h3 class="text-xl font-bold text-white mb-3">История</h3>
+                <p class="text-slate-400 leading-relaxed text-sm">
+                    Основанная более 20 лет назад, наша школа прошла путь от небольшого класса до современного образовательного центра. Мы гордимся тысячами выпускников, изменивших мир.
+                </p>
+                <div class="mt-6 flex items-center gap-2 text-sky-400 text-xs font-semibold tracking-wider uppercase">
+                    <span>2004 — настоящее</span>
+                    <span class="ml-auto">→</span>
+                </div>
+            </div>
+
+            <!-- Card 2: Миссия -->
+            <div class="card p-8 reveal" style="transition-delay:0.15s; border-color: rgba(99,102,241,0.2);">
+                <!-- Glow top accent -->
+                <div class="absolute top-0 left-0 right-0 h-px" style="background: linear-gradient(90deg, transparent, rgba(99,102,241,0.6), transparent);"></div>
+                <div class="icon-wrap mb-6" style="background: rgba(99,102,241,0.1); border-color: rgba(99,102,241,0.2);">🎯</div>
+                <h3 class="text-xl font-bold text-white mb-3">Миссия</h3>
+                <p class="text-slate-400 leading-relaxed text-sm">
+                    Наша миссия — дать каждому ученику инструменты для раскрытия своего потенциала. Мы верим: образование — это не передача знаний, а воспитание мышления.
+                </p>
+                <div class="mt-6 flex items-center gap-2 text-indigo-400 text-xs font-semibold tracking-wider uppercase">
+                    <span>Будущее начинается здесь</span>
+                    <span class="ml-auto">→</span>
+                </div>
+            </div>
+
+            <!-- Card 3: Учителя -->
+            <div class="card p-8 reveal" style="transition-delay:0.25s;">
+                <div class="icon-wrap mb-6" style="background: rgba(192,132,252,0.1); border-color: rgba(192,132,252,0.2);">👨‍🏫</div>
+                <h3 class="text-xl font-bold text-white mb-3">Учителя</h3>
+                <p class="text-slate-400 leading-relaxed text-sm">
+                    Наши 80+ педагогов — это не просто учителя, а наставники и вдохновители. Каждый из них — эксперт в своей области и страстный сторонник индивидуального подхода.
+                </p>
+                <div class="mt-6 flex items-center gap-2 text-violet-400 text-xs font-semibold tracking-wider uppercase">
+                    <span>80+ специалистов</span>
+                    <span class="ml-auto">→</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<div class="divider mx-8"></div>
+
+<!-- ══════════════════════ GALLERY ══════════════════════ -->
+<section id="gallery" class="relative py-28 px-6 overflow-hidden">
+    <div class="max-w-7xl mx-auto">
+
+        <!-- Heading -->
+        <div class="text-center mb-16 reveal">
+            <div class="section-label mx-auto">📸 Галерея</div>
+            <h2 class="text-4xl md:text-5xl font-black text-white mb-4">Школьные <span class="gradient-text">будни</span></h2>
+            <p class="text-slate-400 max-w-xl mx-auto">Живая атмосфера нашей школы — творчество, знания и дружба каждый день.</p>
+        </div>
+
+        <!-- Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+            <!-- Photo 1 -->
+            <div class="gallery-card h-64 photo-1 reveal" style="transition-delay:0.05s">
+                <div class="overlay"></div>
+                <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 opacity-40">
+                    <div class="text-5xl">📚</div>
+                    <div class="w-16 h-0.5 bg-white/30 rounded"></div>
+                    <div class="w-10 h-0.5 bg-white/20 rounded"></div>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 p-4 translate-y-2 opacity-0 transition-all duration-300 gallery-label">
+                    <p class="text-white font-semibold text-sm">Уроки и занятия</p>
+                    <p class="text-sky-300 text-xs mt-0.5">Знания в каждом классе</p>
+                </div>
+            </div>
+
+            <!-- Photo 2 — large -->
+            <div class="gallery-card h-64 photo-2 sm:col-span-1 reveal" style="transition-delay:0.1s">
+                <div class="overlay"></div>
+                <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 opacity-40">
+                    <div class="text-5xl">🔬</div>
+                    <div class="w-16 h-0.5 bg-white/30 rounded"></div>
+                    <div class="w-10 h-0.5 bg-white/20 rounded"></div>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 p-4 translate-y-2 opacity-0 transition-all duration-300 gallery-label">
+                    <p class="text-white font-semibold text-sm">Лаборатория</p>
+                    <p class="text-violet-300 text-xs mt-0.5">Наука в действии</p>
+                </div>
+            </div>
+
+            <!-- Photo 3 -->
+            <div class="gallery-card h-64 photo-3 reveal" style="transition-delay:0.15s">
+                <div class="overlay"></div>
+                <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 opacity-40">
+                    <div class="text-5xl">⚽</div>
+                    <div class="w-16 h-0.5 bg-white/30 rounded"></div>
+                    <div class="w-10 h-0.5 bg-white/20 rounded"></div>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 p-4 translate-y-2 opacity-0 transition-all duration-300 gallery-label">
+                    <p class="text-white font-semibold text-sm">Спорт и здоровье</p>
+                    <p class="text-emerald-300 text-xs mt-0.5">Сильное тело — сильный дух</p>
+                </div>
+            </div>
+
+            <!-- Photo 4 -->
+            <div class="gallery-card h-64 photo-4 reveal" style="transition-delay:0.2s">
+                <div class="overlay"></div>
+                <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 opacity-40">
+                    <div class="text-5xl">🎨</div>
+                    <div class="w-16 h-0.5 bg-white/30 rounded"></div>
+                    <div class="w-10 h-0.5 bg-white/20 rounded"></div>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 p-4 translate-y-2 opacity-0 transition-all duration-300 gallery-label">
+                    <p class="text-white font-semibold text-sm">Творческие занятия</p>
+                    <p class="text-pink-300 text-xs mt-0.5">Искусство без границ</p>
+                </div>
+            </div>
+
+            <!-- Photo 5 -->
+            <div class="gallery-card h-64 photo-5 reveal" style="transition-delay:0.25s">
+                <div class="overlay"></div>
+                <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 opacity-40">
+                    <div class="text-5xl">💻</div>
+                    <div class="w-16 h-0.5 bg-white/30 rounded"></div>
+                    <div class="w-10 h-0.5 bg-white/20 rounded"></div>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 p-4 translate-y-2 opacity-0 transition-all duration-300 gallery-label">
+                    <p class="text-white font-semibold text-sm">IT-кабинет</p>
+                    <p class="text-sky-300 text-xs mt-0.5">Технологии будущего</p>
+                </div>
+            </div>
+
+            <!-- Photo 6 -->
+            <div class="gallery-card h-64 photo-6 reveal" style="transition-delay:0.3s">
+                <div class="overlay"></div>
+                <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 opacity-40">
+                    <div class="text-5xl">🏆</div>
+                    <div class="w-16 h-0.5 bg-white/30 rounded"></div>
+                    <div class="w-10 h-0.5 bg-white/20 rounded"></div>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 p-4 translate-y-2 opacity-0 transition-all duration-300 gallery-label">
+                    <p class="text-white font-semibold text-sm">Олимпиады и награды</p>
+                    <p class="text-yellow-300 text-xs mt-0.5">Чемпионы среди нас</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<div class="divider mx-8"></div>
+
+<!-- ══════════════════════ STATS ══════════════════════ -->
+<section class="relative py-28 px-6 overflow-hidden">
+    <div class="blob" style="width:500px;height:500px;background:radial-gradient(circle,rgba(99,102,241,0.1) 0%,transparent 70%);left:50%;top:50%;transform:translate(-50%,-50%);"></div>
+
+    <div class="max-w-5xl mx-auto relative z-10">
+        <div class="text-center mb-16 reveal">
+            <div class="section-label mx-auto">📊 Цифры</div>
+            <h2 class="text-4xl md:text-5xl font-black text-white">В цифрах о <span class="gradient-text">главном</span></h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+            <!-- Stat 1 -->
+            <div class="card p-10 text-center reveal" style="transition-delay:0.05s">
+                <div class="stat-number mb-3">1000+</div>
+                <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Учеников</p>
+                <p class="text-slate-600 text-xs mt-2">Активных и выпускников</p>
+            </div>
+
+            <!-- Stat 2 -->
+            <div class="card p-10 text-center reveal" style="transition-delay:0.15s; border-color: rgba(99,102,241,0.25);">
+                <div class="absolute top-0 left-0 right-0 h-px" style="background: linear-gradient(90deg, transparent, rgba(99,102,241,0.6), transparent);"></div>
+                <div class="stat-number mb-3">80+</div>
+                <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Учителей</p>
+                <p class="text-slate-600 text-xs mt-2">Профессионалов своего дела</p>
+            </div>
+
+            <!-- Stat 3 -->
+            <div class="card p-10 text-center reveal" style="transition-delay:0.25s">
+                <div class="stat-number mb-3">20</div>
+                <p class="text-slate-400 font-medium tracking-wide uppercase text-sm">Лет опыта</p>
+                <p class="text-slate-600 text-xs mt-2">Непрерывного развития</p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<div class="divider mx-8"></div>
+
+<!-- ══════════════════════ CONTACT / FOOTER ══════════════════════ -->
+<footer id="contact" class="relative pt-24 pb-12 px-6 overflow-hidden">
+    <div class="blob blob-1" style="opacity:0.5;"></div>
+
+    <div class="max-w-7xl mx-auto relative z-10">
+
+        <!-- Contact block -->
+        <div class="card p-10 md:p-14 mb-16 reveal" style="border-color: rgba(56,189,248,0.15);">
+            <div class="absolute top-0 left-0 right-0 h-px" style="background: linear-gradient(90deg, transparent, rgba(56,189,248,0.5), transparent);"></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                <div>
+                    <div class="section-label mb-4">✉️ Контакты</div>
+                    <h2 class="text-3xl md:text-4xl font-black text-white mb-4">
+                        Готовы начать <span class="gradient-text">путь?</span>
+                    </h2>
+                    <p class="text-slate-400 leading-relaxed mb-8">
+                        Свяжитесь с нами, чтобы узнать больше об условиях поступления, расписании и внеурочной деятельности.
+                    </p>
+                    <a href="mailto:info@ourschool.edu" class="btn-primary inline-flex">
+                        <span>Написать нам</span> <span>✉</span>
+                    </a>
+                </div>
+                <div class="flex flex-col gap-5">
+                    <div class="flex items-start gap-4 p-5 rounded-xl" style="background:rgba(56,189,248,0.04);border:1px solid rgba(56,189,248,0.1)">
+                        <div class="text-2xl">📍</div>
+                        <div>
+                            <p class="text-white font-semibold text-sm mb-1">Адрес</p>
+                            <p class="text-slate-400 text-sm">100185, г. Ташкент, Чиланзарский район, массив Домбрабад, улица Гавхар, 1.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4 p-5 rounded-xl" style="background:rgba(99,102,241,0.04);border:1px solid rgba(99,102,241,0.1)">
+                        <div class="text-2xl">📞</div>
+                        <div>
+                            <p class="text-white font-semibold text-sm mb-1">Телефон</p>
+                            <p class="text-slate-400 text-sm">+998 (71) 279-35-89</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4 p-5 rounded-xl" style="background:rgba(192,132,252,0.04);border:1px solid rgba(192,132,252,0.1)">
+                        <div class="text-2xl">🕐</div>
+                        <div>
+                            <p class="text-white font-semibold text-sm mb-1">Часы работы</p>
+                            <p class="text-slate-400 text-sm">Пн–Пт: 8:00 – 18:00 | Сб: 9:00 – 14:00</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer bottom -->
+        <div class="divider mb-8"></div>
+        <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg flex items-center justify-center text-base"
+                     style="background: linear-gradient(135deg,#0ea5e9,#6366f1);">🎓</div>
+                <span class="logo-text text-sm font-bold text-white">Our<span class="gradient-text">School</span></span>
+            </div>
+
+            <div class="flex items-center gap-6">
+                <a href="#hero"    class="foot-link">Главная</a>
+                <a href="#about"   class="foot-link">О нас</a>
+                <a href="#gallery" class="foot-link">Галерея</a>
+                <a href="#contact" class="foot-link">Контакты-</a>
+            </div>
+
+            <p class="text-slate-600 text-xs">© 2024 OurSchool. Все права защищены.</p>
+        </div>
+
+    </div>
+</footer>
+
+<!-- ══════════════════════ SCRIPTS ══════════════════════ -->
+<script>
+    // ─── Burger menu ───
+    const burger = document.getElementById('burger');
+    const menu   = document.getElementById('mobile-menu');
+    const b1 = document.getElementById('b1');
+    const b2 = document.getElementById('b2');
+    const b3 = document.getElementById('b3');
+
+    burger.addEventListener('click', () => {
+        menu.classList.toggle('open');
+        const open = menu.classList.contains('open');
+        b1.style.transform = open ? 'rotate(45deg) translate(5px,5px)' : '';
+        b2.style.opacity   = open ? '0' : '1';
+        b3.style.transform = open ? 'rotate(-45deg) translate(4px,-5px)' : '';
+        b3.style.width     = open ? '24px' : '';
+    });
+
+    // Close mobile menu on link click
+    menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+        menu.classList.remove('open');
+        b1.style.transform = ''; b2.style.opacity = '1';
+        b3.style.transform = ''; b3.style.width = '';
+    }));
+
+    // ─── Scroll reveal ───
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+            if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+        });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => observer.observe(el));
+
+    // ─── Gallery label hover ───
+    document.querySelectorAll('.gallery-card').forEach(card => {
+        const label = card.querySelector('.gallery-label');
+        card.addEventListener('mouseenter', () => {
+            label.style.opacity = '1';
+            label.style.transform = 'translateY(0)';
+        });
+        card.addEventListener('mouseleave', () => {
+            label.style.opacity = '0';
+            label.style.transform = 'translateY(8px)';
+        });
+    });
+</script>
+</body>
+</html>
